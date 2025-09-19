@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitureAi - Meme Coin of the Future 🚀💦</title>
+    <script src="https://unpkg.com/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
+    <script src="https://unpkg.com/@solana/spl-token@0.4.8/lib/index.iife.min.js"></script>
+    <style>
+        /* Reset and Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #fff;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2a0a2e 100%);
+            overflow-x: hidden;
+            position: relative;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Particle Animation: Sperms targeting Buy Button or Mouse */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .particle {
+            position: absolute;
+            width: 5px;
+            height: 10px;
+            background: radial-gradient(circle, rgba(255,0,255,0.9) 0%, rgba(255,105,180,0.3) 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 0 8px rgba(255,0,255,0.5);
+            transition: transform 0.5s ease-out;
+        }
+        .particle.default {
+            animation: swim linear infinite;
+        }
+        @keyframes swim {
+            0% {
+                transform: translateX(-100vw) translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translate(var(--target-x), var(--target-y)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        .particle:nth-child(odd) { animation-duration: 8s; }
+        .particle:nth-child(even) { animation-duration: 12s; }
+        .particle.success-explode {
+            animation: explode 0.8s ease-out forwards !important;
+        }
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2) translate(var(--dx), var(--dy)); opacity: 0; }
+        }
+
+        /* Robot Icon: Follows Mouse */
+        .robot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 100px;
+            height: 120px;
+            z-index: 5;
+            transition: transform 0.3s ease-out;
+        }
+        .robot-head {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #FF00FF, #8A2BE2);
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            position: relative;
+        }
+        .robot-head::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            background: #000;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .robot-body {
+            width: 60px;
+            height: 50px;
+            background: linear-gradient(45deg, #FF00FF, #8A2BE2);
+            margin: 0 auto 8px;
+            border-radius: 12px;
+        }
+        .robot-arm {
+            position: absolute;
+            top: 35px;
+            width: 30px;
+            height: 10px;
+            background: #FF69B4;
+            border-radius: 4px;
+        }
+        .robot-arm.left { left: -30px; }
+        .robot-arm.right { right: -30px; }
+        .robot-leg {
+            display: inline-block;
+            width: 20px;
+            height: 30px;
+            background: #FF69B4;
+            margin: 0 4px;
+            border-radius: 4px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #FF00FF;
+        }
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 1.5rem;
+        }
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover {
+            color: #FF69B4;
+        }
+        .hamburger {
+            display: none;
+            font-size: 2rem;
+            color: #FF00FF;
+            cursor: pointer;
+        }
+        .nav-links.active {
+            display: flex;
+            flex-direction: column;
+            position: absolute;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem 0;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #FF00FF, #8A2BE2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            z-index: 15;
+        }
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 15;
+        }
+        .cta-button {
+            display: inline-block;
+            padding: 1.2rem 2.5rem;
+            background: linear-gradient(45deg, #FF00FF, #FF69B4);
+            color: #000;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            z-index: 15;
+            margin: 0 15px;
+        }
+        .cta-button#buy-button {
+            animation: pulse-buy 2s infinite;
+        }
+        .cta-button::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .cta-button:hover::after {
+            opacity: 1;
+        }
+        @keyframes pulse-buy {
+            0%, 100% { box-shadow: 0 0 10px rgba(255,0,255,0.5); }
+            50% { box-shadow: 0 0 20px rgba(255,0,255,0.8); }
+        }
+        .cta-button.connected, .cta-button.loading {
+            box-shadow: 0 0 15px rgba(255,0,255,0.7);
+        }
+        .cta-button:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+        .cta-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        #balance-display {
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            color: #FF00FF;
+        }
+        .social-cta {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: rgba(255, 0, 255, 0.2);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: background 0.3s;
+        }
+        .social-cta:hover {
+            background: rgba(255, 0, 255, 0.4);
+        }
+
+        /* Meme Vault */
+        .meme-vault {
+            background: rgba(255, 0, 255, 0.05);
+            padding: 3rem 0;
+        }
+        .meme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+        }
+        .meme-item {
+            background: rgba(255, 105, 180, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .meme-item img {
+            max-width: 100%;
+            border-radius: 10px;
+            filter: drop-shadow(0 0 8px rgba(255,0,255,0.5));
+        }
+
+        /* Tokenomics */
+        .tokenomics {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3rem 0;
+        }
+        .token-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        .token-item {
+            background: rgba(255, 105, 180, 0.1);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .dev-holdings {
+            background: rgba(255, 0, 255, 0.2);
+            border: 2px solid #FF00FF;
+            margin-top: 1rem;
+            padding: 1.5rem;
+        }
+        .holders-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: rgba(255, 0, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .holders-table th, .holders-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.3);
+        }
+        .holders-table th {
+            background: rgba(255, 105, 180, 0.2);
+            color: #FF00FF;
+            font-size: 1.1rem;
+        }
+        .holders-table tr:hover {
+            background: rgba(255, 0, 255, 0.2);
+        }
+
+        /* Roadmap */
+        .roadmap {
+            background: rgba(255, 0, 255, 0.05);
+            padding: 3rem 0;
+        }
+        .roadmap ol {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .roadmap li {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-left: 4px solid #FF00FF;
+            margin-left: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Buy Section */
+        .buy-section {
+            background: rgba(255, 0, 255, 0.05);
+            padding: 3rem 0;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            text-align: center;
+            padding: 2rem 0;
+            position: relative;
+            z-index: 10;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .social-links a {
+            color: #fff;
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+        .social-links a:hover {
+            color: #FF69B4;
+        }
+
+        /* Sections */
+        section {
+            padding: 3rem 0;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #FF00FF;
+            text-shadow: 0 0 10px rgba(255,0,255,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero p { font-size: 1.1rem; }
+            .nav-links { display: none; }
+            .hamburger { display: block; }
+            .nav-links.active { display: flex; }
+            .robot { width: 80px; height: 100px; }
+            .particle { width: 3px; height: 6px; }
+            .meme-item img { max-width: 150px; }
+            .cta-button { padding: 1rem 2rem; font-size: 1rem; margin: 10px auto; display: block; }
+            .social-cta { padding: 0.6rem 1.5rem; font-size: 0.9rem; }
+            .holders-table { font-size: 0.9rem; overflow-x: auto; display: block; }
+            .holders-table th, .holders-table td { padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+
+    <header>
+        <nav class="container">
+            <div class="logo">FitureAi $FIAI</div>
+            <div class="hamburger">☰</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#memes">Meme Vault</a></li>
+                <li><a href="#tokenomics">Tokenomics</a></li>
+                <li><a href="#roadmap">Roadmap</a></li>
+                <li><a href="#buy">Buy Now</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="container">
+            <h1>FitureAi</h1>
+            <p>AI Seeds Chaos, Memes Seed Gains 💦🤖<br>Join the Meme Coin Singularity!</p>
+            <div>
+                <a href="#" class="cta-button" id="buy-button" data-tooltip="Swap SOL for $FIAI">Buy $FIAI Now</a>
+                <a href="#" class="cta-button" id="connect-wallet" data-tooltip="Connect a Solana wallet like Phantom">Connect Wallet</a>
+            </div>
+            <div>
+                <a href="https://twitter.com/FutureAiFuture" target="_blank" class="social-cta">Follow @FutureAiFuture</a>
+                <a href="https://t.me/FutureAiFuture" target="_blank" class="social-cta">Join Telegram</a>
+            </div>
+            <div id="balance-display"></div>
+            <div class="robot">
+                <div class="robot-head"></div>
+                <div class="robot-body"></div>
+                <div class="robot-arm left"></div>
+                <div class="robot-arm right"></div>
+                <div class="robot-leg"></div>
+                <div class="robot-leg"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="memes" class="meme-vault">
+        <div class="container">
+            <h2 class="section-title">Meme Vault</h2>
+            <div class="meme-grid">
+                <div class="meme-item">
+                    <img src="https://via.placeholder.com/200x200?text=AI+Robot+Meme" alt="AI Meme">
+                    <p>AI Predicts Moon!</p>
+                </div>
+                <div class="meme-item">
+                    <img src="https://via.placeholder.com/200x200?text=Sperm+Token" alt="Sperm Token">
+                    <p>Swim to Gains!</p>
+                </div>
+                <div class="meme-item">
+                    <img src="https://via.placeholder.com/200x200?text=FutureAiFuture" alt="Future Meme">
+                    <p>Chaos to $1!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tokenomics" class="tokenomics">
+        <div class="container">
+            <h2 class="section-title">Tokenomics</h2>
+            <div class="token-grid">
+                <div class="token-item">
+                    <h3>Total Supply</h3>
+                    <p>1,000,000,000 $FIAI</p>
+                </div>
+                <div class="token-item">
+                    <h3>Liquidity</h3>
+                    <p>50% Burned Forever</p>
+                </div>
+                <div class="token-item">
+                    <h3>Taxes</h3>
+                    <p>5% Buy/Sell (Marketing + Dev)</p>
+                </div>
+                <div class="token-item">
+                    <h3>Contract</h3>
+                    <p>GkQGVEa7LqkqkfWixRV78VNh7529vdQvDPN1BpSgbonk</p>
+                </div>
+            </div>
+            <div class="dev-holdings token-item">
+                <h3>Dev Holdings</h3>
+                <p>~20.5% (205,000,000 $FIAI) – Transparent & Locked</p>
+            </div>
+            <div class="token-item">
+                <h3>Top 10 Holders</h3>
+                <table class="holders-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Wallet Address</th>
+                            <th>Amount Held</th>
+                            <th>% of Supply</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Liquidity Pool</td>
+                            <td>300,000,000</td>
+                            <td>30%</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>9Y3k...AbC1</td>
+                            <td>205,000,000</td>
+                            <td>20.5%</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>4X2m...Z9Y7</td>
+                            <td>100,000,000</td>
+                            <td>10%</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>7PqR...T5V3</td>
+                            <td>80,000,000</td>
+                            <td>8%</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>2N8j...K4M6</td>
+                            <td>50,000,000</td>
+                            <td>5%</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>5L1o...P8H2</td>
+                            <td>40,000,000</td>
+                            <td>4%</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>3F6w...R9D4</td>
+                            <td>30,000,000</td>
+                            <td>3%</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>8T7e...Q1S5</td>
+                            <td>25,000,000</td>
+                            <td>2.5%</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>1A4b...U2V6</td>
+                            <td>20,000,000</td>
+                            <td>2%</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>6G9h...W3X7</td>
+                            <td>15,000,000</td>
+                            <td>1.5%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="text-align: center; opacity: 0.8; margin-top: 1rem;">Data as of Sep 18, 2025. View live on <a href="https://solscan.io/token/GkQGVEa7LqkqkfWixRV78VNh7529vdQvDPN1BpSgbonk" target="_blank" style="color: #FF00FF;">Solscan</a>.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="roadmap" class="roadmap">
+        <div class="container">
+            <h2 class="section-title">Roadmap</h2>
+            <ol>
+                <li>🚀 Launch on DEX (Q4 2025)</li>
+                <li>🤖 AI-Powered Meme Generator</li>
+                <li>🌟 Major Exchange Listings</li>
+                <li>🔮 Airdrops for Community</li>
+                <li>💎 Moon Mission to $1</li>
+            </ol>
+        </div>
+    </section>
+
+    <section id="buy" class="buy-section">
+        <div class="container">
+            <h2 class="section-title">Seed the Future!</h2>
+            <p style="text-align: center; font-size: 1.2rem; margin-bottom: 1.5rem;">Connect your wallet and swap SOL for $FIAI via Jupiter DEX.</p>
+            <div style="text-align: center;">
+                <a href="https://dexscreener.com/" target="_blank" class="cta-button" data-tooltip="Check live price & chart">View on DEXScreener</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 FitureAi. Inspired by @FutureAiFuture. Not Financial Advice. DYOR. 🚀💦</p>
+            <div class="social-links">
+                <a href="https://twitter.com/FutureAiFuture" target="_blank" title="Follow @FutureAiFuture">🐦</a>
+                <a href="https://t.me/FutureAiFuture" target="_blank" title="Join Telegram">💬</a>
+                <a href="https://discord.gg/fitureai" target="_blank" title="Join Discord">⚡</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Config
+        const SOL_MINT = 'So11111111111111111111111111111111111111112'; // WSOL
+        const FIAI_MINT = 'GkQGVEa7LqkqkfWixRV78VNh7529vdQvDPN1BpSgbonk'; // $FIAI CA
+        const SWAP_AMOUNT_LAMPORTS = 100000000; // 0.1 SOL
+        const SLIPPAGE_BPS = 50; // 0.5%
+        const JUPITER_QUOTE_API = 'https://quote-api.jup.ag/v6/quote';
+        const JUPITER_SWAP_API = 'https://quote-api.jup.ag/v6/swap';
+        const connection = new solanaWeb3.Connection(solanaWeb3.clusterApiUrl('mainnet-beta'));
+
+        let walletPublicKey = null;
+        let fiatBalanceElement = document.getElementById('balance-display');
+        let buyButton = document.getElementById('buy-button');
+        const heroSection = document.querySelector('.hero');
+        const robot = document.querySelector('.robot');
+        const particlesContainer = document.getElementById('particles');
+
+        // Particle generation
+        for (let i = 0; i < 150; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle', 'default');
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = (8 + Math.random() * 4) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Update particle and robot targets
+        function updateParticleTargets(x, y, isMouse = false) {
+            const particles = document.querySelectorAll('.particle');
+            if (isMouse) {
+                particles.forEach(p => {
+                    p.classList.remove('default');
+                    const rect = heroSection.getBoundingClientRect();
+                    const targetX = (x - rect.left) / window.innerWidth * 100 + 'vw';
+                    const targetY = (y - rect.top) / window.innerHeight * 100 + 'vh';
+                    p.style.transform = `translate(${targetX}, ${targetY})`;
+                });
+                const robotX = (x - window.innerWidth / 2) / window.innerWidth * 100 + 'vw';
+                const robotY = (y - window.innerHeight / 2) / window.innerHeight * 100 + 'vh';
+                robot.style.transform = `translate(${robotX}, ${robotY}) scale(1)`;
+            } else {
+                const buyRect = buyButton.getBoundingClientRect();
+                const targetX = (buyRect.left + buyRect.width / 2 - window.innerWidth / 2) / window.innerWidth * 100 + 'vw';
+                const targetY = (buyRect.top + buyRect.height / 2 - window.innerHeight / 2) / window.innerHeight * 100 + 'vh';
+                particles.forEach(p => {
+                    p.classList.add('default');
+                    p.style.setProperty('--target-x', targetX);
+                    p.style.setProperty('--target-y', targetY);
+                });
+                robot.style.transform = `translate(-50%, -50%) scale(1)`;
+            }
+        }
+
+        // Mouse move in hero section
+        heroSection.addEventListener('mousemove', (e) => {
+            updateParticleTargets(e.clientX, e.clientY, true);
+        });
+        heroSection.addEventListener('mouseleave', () => {
+            updateParticleTargets();
+        });
+        window.addEventListener('resize', () => updateParticleTargets());
+        window.addEventListener('load', () => updateParticleTargets());
+
+        // Hamburger menu
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburger.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                navLinks.classList.remove('active');
+                hamburger.textContent = '☰';
+            });
+        });
+
+        // Hero animation on load
+        window.addEventListener('load', () => {
+            document.querySelector('.hero').style.opacity = '0';
+            document.querySelector('.hero').style.transition = 'opacity 1s';
+            document.querySelector('.hero').style.opacity = '1';
+        });
+
+        // Get token balance
+        async function getTokenBalance(mint, owner) {
+            try {
+                const mintPubkey = new solanaWeb3.PublicKey(mint);
+                const tokenAccounts = await connection.getParsedTokenAccountsByOwner(owner, { mint: mintPubkey });
+                if (tokenAccounts.value.length > 0) {
+                    return tokenAccounts.value[0].account.data.parsed.info.tokenAmount.uiAmount;
+                }
+                return 0;
+            } catch (error) {
+                console.error('Balance fetch error:', error);
+                return 0;
+            }
+        }
+
+        // Update balances
+        async function updateBalances() {
+            if (!walletPublicKey) return;
+            const solBalance = (await connection.getBalance(walletPublicKey)) / solanaWeb3.LAMPORTS_PER_SOL;
+            const fiaiBalance = await getTokenBalance(FIAI_MINT, walletPublicKey);
+            fiatBalanceElement.innerHTML = `<strong>SOL: ${solBalance.toFixed(4)}</strong> | <strong>$FIAI: ${fiaiBalance.toFixed(2)}</strong>`;
+        }
+
+        // Wallet connection
+        const connectWalletButtons = document.querySelectorAll('#connect-wallet');
+        async function connectWallet() {
+            if (window.solana && window.solana.isPhantom) {
+                try {
+                    const { solana } = window;
+                    const response = await solana.connect();
+                    walletPublicKey = response.publicKey;
+                    const shortKey = `${walletPublicKey.toString().slice(0, 4)}...${walletPublicKey.toString().slice(-4)}`;
+                    connectWalletButtons.forEach(button => {
+                        button.textContent = `Connected: ${shortKey}`;
+                        button.classList.add('connected');
+                        button.disabled = true;
+                    });
+                    document.getElementById('buy-button').disabled = false;
+                    await updateBalances();
+                } catch (error) {
+                    alert('Failed to connect wallet: ' + error.message);
+                }
+            } else {
+                alert('Please install a Solana wallet like Phantom!');
+                window.open('https://phantom.app/', '_blank');
+            }
+        }
+
+        connectWalletButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.preventDefault();
+                connectWallet();
+            });
+        });
+
+        // DEX Swap via Jupiter
+        document.getElementById('buy-button').addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (!walletPublicKey) {
+                alert('Please connect your wallet first!');
+                return;
+            }
+
+            const buyButton = document.getElementById('buy-button');
+            buyButton.textContent = 'Swapping...';
+            buyButton.classList.add('loading');
+            buyButton.disabled = true;
+
+            try {
+                // Check SOL balance
+                const solBalance = (await connection.getBalance(walletPublicKey)) / solanaWeb3.LAMPORTS_PER_SOL;
+                if (solBalance < 0.1) throw new Error('Insufficient SOL balance! Need at least 0.1 SOL.');
+
+                // Step 1: Get Quote
+                const quoteResponse = await fetch(`${JUPITER_QUOTE_API}?inputMint=${SOL_MINT}&outputMint=${FIAI_MINT}&amount=${SWAP_AMOUNT_LAMPORTS}&slippageBps=${SLIPPAGE_BPS}`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const quote = await quoteResponse.json();
+                if (quote.error) throw new Error(quote.error);
+
+                // Step 2: Get Swap Transaction
+                const swapResponse = await fetch(JUPITER_SWAP_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        quoteResponse: quote,
+                        userPublicKey: walletPublicKey.toString(),
+                        wrapAndUnwrapSol: true,
+                        dynamicComputeUnitLimit: true,
+                        prioritizeFaultTolerantRouting: false
+                    })
+                });
+                const swapData = await swapResponse.json();
+                if (swapData.error) throw new Error(swapData.error);
+
+                // Step 3: Deserialize, Sign, and Send Transaction
+                const swapTransactionBuf = Buffer.from(swapData.swapTransaction, 'base64');
+                const transaction = solanaWeb3.Transaction.from(swapTransactionBuf);
+                const signedTx = await window.solana.signTransaction(transaction);
+                const signature = await connection.sendRawTransaction(signedTx
